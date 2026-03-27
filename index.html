@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Evolution — Bailey AI to Jarvis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a2e;
+    --accent: #4f8fff;
+    --accent2: #7c5cfc;
+    --accent3: #00d4aa;
+    --warn: #ff6b4a;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --dim: #555570;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 60px 80px;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide.active { display: flex; }
+
+  .slide-number {
+    position: absolute;
+    bottom: 30px;
+    right: 40px;
+    color: var(--dim);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .nav-hint {
+    position: fixed;
+    bottom: 30px;
+    left: 40px;
+    color: var(--dim);
+    font-size: 13px;
+    z-index: 100;
+  }
+
+  h1 {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    letter-spacing: -2px;
+  }
+
+  h2 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+
+  h3 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 24px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 700px;
+  }
+
+  .big-number {
+    font-size: 120px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 40px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid #2a2a40;
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .stat-card .number {
+    font-size: 48px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-card .label {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3), var(--warn));
+    border-radius: 2px;
+  }
+
+  .phase {
+    flex: 1;
+    padding: 0 16px;
+    position: relative;
+  }
+
+  .phase-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    margin: 30px auto 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .phase:nth-child(1) .phase-dot { background: var(--accent); }
+  .phase:nth-child(2) .phase-dot { background: var(--accent2); }
+  .phase:nth-child(3) .phase-dot { background: var(--accent3); }
+  .phase:nth-child(4) .phase-dot { background: var(--warn); }
+
+  .phase-title {
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .phase-date {
+    font-size: 12px;
+    color: var(--dim);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .phase-desc {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    margin-top: 30px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid #2a2a40;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-body {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  .tag-blue { background: rgba(79,143,255,0.15); color: var(--accent); }
+  .tag-purple { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .tag-green { background: rgba(0,212,170,0.15); color: var(--accent3); }
+  .tag-orange { background: rgba(255,107,74,0.15); color: var(--warn); }
+
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid #2a2a40;
+    border-radius: 20px;
+    padding: 40px;
+    margin-top: 30px;
+    position: relative;
+  }
+
+  .arch-layer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    position: relative;
+  }
+
+  .arch-layer.you {
+    background: linear-gradient(135deg, rgba(79,143,255,0.2), rgba(124,92,252,0.2));
+    border: 2px solid var(--accent);
+  }
+
+  .arch-layer.runtime {
+    background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(0,212,170,0.15));
+    border: 2px solid var(--accent2);
+    padding: 30px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .arch-layer.state {
+    background: rgba(0,212,170,0.1);
+    border: 2px solid var(--accent3);
+  }
+
+  .arch-layer.cloud {
+    background: rgba(255,107,74,0.08);
+    border: 1px dashed var(--dim);
+  }
+
+  .arch-arrow {
+    text-align: center;
+    color: var(--dim);
+    font-size: 20px;
+    margin: 4px 0;
+  }
+
+  .arch-sub {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .arch-chip {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .thesis-box {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    padding: 48px;
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  .thesis-text {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.5;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .lens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 30px;
+  }
+
+  .lens-card {
+    background: var(--surface);
+    border: 1px solid #2a2a40;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .lens-icon { font-size: 32px; margin-bottom: 8px; }
+  .lens-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .lens-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .cost-compare {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 30px;
+    align-items: center;
+    margin-top: 40px;
+  }
+
+  .cost-box {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .cost-box.yours { border: 2px solid var(--accent3); }
+  .cost-box.theirs { border: 1px solid #2a2a40; opacity: 0.6; }
+
+  .cost-price {
+    font-size: 48px;
+    font-weight: 900;
+  }
+
+  .cost-price.green {
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cost-vs {
+    font-size: 24px;
+    color: var(--dim);
+    font-weight: 700;
+  }
+
+  .next-list {
+    margin-top: 30px;
+    counter-reset: next;
+  }
+
+  .next-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #1a1a2e;
+    counter-increment: next;
+  }
+
+  .next-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .next-content h4 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .next-content p { color: var(--muted); font-size: 14px; }
+
+  .protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 30px;
+  }
+
+  .protocol-card {
+    background: var(--surface);
+    border: 1px solid #2a2a40;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .protocol-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .protocol-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .protocol-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pipeline-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 200px;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid #1a1a2e;
+  }
+
+  .pipeline-row:nth-child(odd) { background: rgba(255,255,255,0.02); border-radius: 8px; }
+  .pipeline-score { font-weight: 900; font-size: 24px; color: var(--accent3); }
+  .pipeline-urgency { font-size: 12px; color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" id="s1">
+  <h3>14 Months &middot; 25+ Projects &middot; One Vision</h3>
+  <h1>From Bailey AI<br>to <span class="gradient-text">Jarvis</span></h1>
+  <p class="subtitle">The evolution of Christopher Bailey's AI operating system &mdash; from middleware research papers to a voice-activated personal AI running on a Mac Mini for $200/month.</p>
+  <div class="slide-number">1 / 12</div>
+</div>
+
+<!-- SLIDE 2: By The Numbers -->
+<div class="slide" id="s2">
+  <h3>What You've Built</h3>
+  <h2>By The Numbers</h2>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="number">25+</div>
+      <div class="label">Projects Built</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">2,395</div>
+      <div class="label">Tests Passing</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">18,606</div>
+      <div class="label">CRM Contacts</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">1,698</div>
+      <div class="label">Knowledge Insights</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">56</div>
+      <div class="label">MCP Tools (PromptSpeak)</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">$205</div>
+      <div class="label">Monthly Cost (Total)</div>
+    </div>
+  </div>
+  <div class="slide-number">2 / 12</div>
+</div>
+
+<!-- SLIDE 3: Timeline -->
+<div class="slide" id="s3">
+  <h3>The Journey</h3>
+  <h2>Four Phases, One Idea</h2>
+  <div class="timeline">
+    <div class="phase">
+      <div class="phase-dot"></div>
+      <div class="phase-title">Bailey AI</div>
+      <div class="phase-date">Nov 2024 &ndash; Feb 2025</div>
+      <div class="phase-desc">Middleware vision. 85% token compression. Persona-driven execution. 42 documents. Deployed in ChatGPT. Platform wasn't ready.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot"></div>
+      <div class="phase-title">PromptSpeak</div>
+      <div class="phase-date">Jan &ndash; Mar 2026</div>
+      <div class="phase-desc">Governance pivot. Command language became MCP server. 834 tests, 56 tools. Published on npm, GitHub, Glama. Pre-execution governance.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot"></div>
+      <div class="phase-title">BaileyAI</div>
+      <div class="phase-date">Mar 2026</div>
+      <div class="phase-desc">AI Employee. CRM + pipeline + voice calls + email drafts. "The $200/month AI employee." Ahgen Topps identity. 10 skills, 3 launchd jobs.</div>
+    </div>
+    <div class="phase">
+      <div class="phase-dot"></div>
+      <div class="phase-title">Jarvis</div>
+      <div class="phase-date">Mar 25-26, 2026</div>
+      <div class="phase-desc">Convergence. Voice output. Focus protocols. Parking lot. PersonalOS rebuild. Everything unified under one personality.</div>
+    </div>
+  </div>
+  <div style="margin-top: 50px; text-align: center;">
+    <p style="color: var(--muted); font-size: 18px; font-style: italic;">"Every phase is the same idea refined &mdash; AI needs a human-controlled execution layer."</p>
+  </div>
+  <div class="slide-number">3 / 12</div>
+</div>
+
+<!-- SLIDE 4: The Through-Line -->
+<div class="slide" id="s4">
+  <h3>The Pattern</h3>
+  <h2>Same Idea, Four Names</h2>
+  <div class="two-col" style="margin-top: 20px;">
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="tag tag-blue">Phase 1</span> Middleware</div>
+        <div class="card-body">A layer between the LLM and its output that controls, optimizes, and structures execution.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="tag tag-purple">Phase 2</span> Governance</div>
+        <div class="card-body">A layer between the AI agent and its actions that holds, audits, and enforces compliance.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="tag tag-green">Phase 3</span> Employee</div>
+        <div class="card-body">A layer between business intent and outbound communication that drafts, queues, and awaits approval.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="tag tag-orange">Phase 4</span> Jarvis</div>
+        <div class="card-body">A layer between you and your work that focuses, redirects, speaks, and keeps you on track.</div>
+      </div>
+    </div>
+    <div>
+      <div class="thesis-box">
+        <div class="thesis-text">
+          AI needs a <span style="color: var(--accent);">human-controlled execution layer</span> between intent and action.
+          <br><br>
+          <span style="font-size: 18px; color: var(--muted);">You've been building the same thing for 14 months.<br>Now it has a voice.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">4 / 12</div>
+</div>
+
+<!-- SLIDE 5: The Thesis -->
+<div class="slide" id="s5">
+  <h3>The Recurring Thesis</h3>
+  <h2>Making Hidden Reality Visible</h2>
+  <p class="subtitle" style="margin-bottom: 10px;">Every project you've built is a different lens on the same problem.</p>
+  <div class="lens-grid">
+    <div class="lens-card">
+      <div class="lens-icon">&#x1F4CA;</div>
+      <div class="lens-title">ERP vs Reality</div>
+      <div class="lens-desc">Business Reality Analyzer reveals gaps between configured ERP systems and actual usage</div>
+    </div>
+    <div class="lens-card">
+      <div class="lens-icon">&#x1F4DD;</div>
+      <div class="lens-title">RFP vs Hiring</div>
+      <div class="lens-desc">RFP Analyzer exposes what companies actually need by analyzing their job postings</div>
+    </div>
+    <div class="lens-card">
+      <div class="lens-icon">&#x1F4C8;</div>
+      <div class="lens-title">Valuation vs Filings</div>
+      <div class="lens-desc">Market Inefficiency Detector finds stocks where SEC filings contradict the price</div>
+    </div>
+    <div class="lens-card">
+      <div class="lens-icon">&#x2696;</div>
+      <div class="lens-title">Ruling vs Pattern</div>
+      <div class="lens-desc">Judicial Intelligence reveals how 14 judges actually decide vs their stated reasoning</div>
+    </div>
+    <div class="lens-card">
+      <div class="lens-icon">&#x1F916;</div>
+      <div class="lens-title">AI Output vs Truth</div>
+      <div class="lens-desc">Truth Validator catches when LLMs hallucinate, elaborate, or drift from source data</div>
+    </div>
+    <div class="lens-card">
+      <div class="lens-icon">&#x1F6E1;</div>
+      <div class="lens-title">Agent Intent vs Action</div>
+      <div class="lens-desc">PromptSpeak governance ensures AI agents do what they're told, with audit trails</div>
+    </div>
+  </div>
+  <div style="text-align: center; margin-top: 30px;">
+    <p style="color: var(--accent); font-size: 18px; font-weight: 600;">The consulting pitch writes itself.</p>
+  </div>
+  <div class="slide-number">5 / 12</div>
+</div>
+
+<!-- SLIDE 6: Architecture -->
+<div class="slide" id="s6">
+  <h3>The Architecture</h3>
+  <h2>Claude Code as Operating System</h2>
+  <div class="arch-diagram">
+    <div class="arch-layer you">
+      &#x1F399; &nbsp; YOU &nbsp;&mdash;&nbsp; Voice In (Fn Fn / Logitech Mic) &nbsp;&bull;&nbsp; Jarvis Voice Out (OpenAI Fable)
+    </div>
+    <div class="arch-arrow">&#x25BC;</div>
+    <div class="arch-layer runtime">
+      <div style="font-size: 20px; margin-bottom: 8px;">&#x2699; &nbsp; CLAUDE CODE (Runtime Engine)</div>
+      <div class="arch-sub">
+        <div class="arch-chip">Skills: /jarvis /brief /bailey /pipeline</div>
+        <div class="arch-chip">Hooks: start, stop, insights</div>
+        <div class="arch-chip">Sub-agents: research, code review</div>
+      </div>
+      <div class="arch-sub" style="margin-top: 8px;">
+        <div class="arch-chip">MCP: Gmail</div>
+        <div class="arch-chip">MCP: Calendar</div>
+        <div class="arch-chip">MCP: PromptSpeak</div>
+        <div class="arch-chip">MCP: Knowledge</div>
+      </div>
+    </div>
+    <div class="arch-arrow">&#x25BC;</div>
+    <div class="arch-layer state">
+      &#x1F4BE; &nbsp; LOCAL STATE &nbsp;&mdash;&nbsp; crm.db (18,606 contacts) &nbsp;&bull;&nbsp; knowledge.db (1,698 insights) &nbsp;&bull;&nbsp; OWC Drive
+    </div>
+    <div class="arch-arrow" style="font-size: 14px; color: var(--dim);">&#x25BC; edges only &#x25BC;</div>
+    <div class="arch-layer cloud">
+      &#x2601; &nbsp; CLOUD (minimal) &nbsp;&mdash;&nbsp; Gmail API &nbsp;&bull;&nbsp; Calendar API &nbsp;&bull;&nbsp; Retell Voice &nbsp;&bull;&nbsp; OpenAI TTS &nbsp;&bull;&nbsp; Firecrawl
+    </div>
+  </div>
+  <div class="slide-number">6 / 12</div>
+</div>
+
+<!-- SLIDE 7: Cost -->
+<div class="slide" id="s7">
+  <h3>The Economics</h3>
+  <h2>Build vs Buy</h2>
+  <div class="cost-compare">
+    <div class="cost-box yours">
+      <div class="cost-price green">$205</div>
+      <div style="color: var(--muted); margin-top: 8px; font-size: 14px;">/month</div>
+      <div style="margin-top: 20px; text-align: left; font-size: 14px; color: var(--muted); line-height: 2;">
+        Claude Max: $200<br>
+        OpenAI TTS: ~$5<br>
+        SaaS CRM: $0 (SQLite)<br>
+        Vector DB: $0 (SQLite FTS5)<br>
+        Governance: $0 (PromptSpeak, yours)<br>
+        Knowledge base: $0 (local)<br>
+        Hosting: $0 (Mac Mini)<br>
+      </div>
+    </div>
+    <div class="cost-vs">vs</div>
+    <div class="cost-box theirs">
+      <div class="cost-price" style="color: var(--dim);">$800+</div>
+      <div style="color: var(--dim); margin-top: 8px; font-size: 14px;">/month (equivalent SaaS)</div>
+      <div style="margin-top: 20px; text-align: left; font-size: 14px; color: var(--dim); line-height: 2;">
+        AI API calls: $200-500<br>
+        Pinecone: $70<br>
+        Supabase Pro: $25<br>
+        CRM SaaS: $50-150<br>
+        Governance platform: $100+<br>
+        Lindy.ai or similar: $50-200<br>
+        VPS hosting: $20-50<br>
+      </div>
+    </div>
+  </div>
+  <div style="text-align: center; margin-top: 30px;">
+    <p style="color: var(--accent3); font-size: 20px; font-weight: 600;">No API charges for reasoning. Build on demand.</p>
+  </div>
+  <div class="slide-number">7 / 12</div>
+</div>
+
+<!-- SLIDE 8: Jarvis Focus System -->
+<div class="slide" id="s8">
+  <h3>The Jarvis System</h3>
+  <h2>8 Focus Protocols</h2>
+  <p class="subtitle" style="margin-bottom: 0; font-size: 16px;">Calibrated to your cognitive profile. Based on 46+ sessions of observed behavior.</p>
+  <div class="protocol-grid">
+    <div class="protocol-card">
+      <div class="protocol-num">1</div>
+      <div class="protocol-name">Objective Anchor</div>
+      <div class="protocol-desc">State the current goal aloud at start and after drift</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">2</div>
+      <div class="protocol-name">Bookmark</div>
+      <div class="protocol-desc">Capture tangent to parking-lot.md, then redirect</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">3</div>
+      <div class="protocol-name">Countdown</div>
+      <div class="protocol-desc">Make the finish line visible past 50%</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">4</div>
+      <div class="protocol-name">Three-Option Gate</div>
+      <div class="protocol-desc">Max 3 choices. Always lead with a recommendation.</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">5</div>
+      <div class="protocol-name">Single Thread</div>
+      <div class="protocol-desc">One task at a time. Next surfaces only after completion.</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">6</div>
+      <div class="protocol-name">Session Boundary</div>
+      <div class="protocol-desc">Summarize done + single next item before ending</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">7</div>
+      <div class="protocol-name">Spoken Redirect</div>
+      <div class="protocol-desc">Voice breaks the visual drift loop. Always speak it.</div>
+    </div>
+    <div class="protocol-card">
+      <div class="protocol-num">8</div>
+      <div class="protocol-name">Completion Win</div>
+      <div class="protocol-desc">Acknowledge finished work. "That's complete, sir."</div>
+    </div>
+  </div>
+  <div class="slide-number">8 / 12</div>
+</div>
+
+<!-- SLIDE 9: Pipeline -->
+<div class="slide" id="s9">
+  <h3>The Pipeline</h3>
+  <h2>AI Governance Prospects</h2>
+  <p class="subtitle" style="font-size: 16px; margin-bottom: 20px;">Restructured tonight. ERP consulting leads deprioritized. AI governance leads promoted.</p>
+  <div style="background: var(--surface); border-radius: 16px; padding: 20px; border: 1px solid #2a2a40;">
+    <div class="pipeline-row">
+      <div><strong>Clearwater Analytics</strong><br><span style="color: var(--muted); font-size: 13px;">Sam Evans, CISO &mdash; 800 AI agents, $10T assets</span></div>
+      <div class="pipeline-score">10</div>
+      <div class="pipeline-urgency">PE close H1 2026 &mdash; due diligence</div>
+    </div>
+    <div class="pipeline-row">
+      <div><strong>Cerebral</strong><br><span style="color: var(--muted); font-size: 13px;">Jacqueline Kniska, CCO &mdash; FTC consent order, ML triage</span></div>
+      <div class="pipeline-score">10</div>
+      <div class="pipeline-urgency">FTC assessment due NEXT MONTH</div>
+    </div>
+    <div class="pipeline-row">
+      <div><strong>Pagaya Technologies</strong><br><span style="color: var(--muted); font-size: 13px;">Meryem Erzi, CCO &mdash; AI lending, CFPB scrutiny</span></div>
+      <div class="pipeline-score">9</div>
+      <div class="pipeline-urgency">CFPB examining AI credit models</div>
+    </div>
+    <div class="pipeline-row">
+      <div><strong>Flywire</strong><br><span style="color: var(--muted); font-size: 13px;">Patrick Blanc, CTO &mdash; New CTO, AI-first mandate</span></div>
+      <div class="pipeline-score">9</div>
+      <div class="pipeline-urgency">CTO in first 90 days &mdash; building stack</div>
+    </div>
+    <div class="pipeline-row">
+      <div><strong>Four Points Technology</strong><br><span style="color: var(--muted); font-size: 13px;">David Gilchrist, CEO &mdash; Fellow SDVOSB, $859M federal</span></div>
+      <div class="pipeline-score">8</div>
+      <div class="pipeline-urgency">NDAA June 2026 deadline</div>
+    </div>
+  </div>
+  <div style="text-align: center; margin-top: 20px;">
+    <span class="tag tag-green">5 emails drafted</span>
+    <span class="tag tag-blue">All in Gmail drafts</span>
+    <span class="tag tag-purple">Ready to send</span>
+  </div>
+  <div class="slide-number">9 / 12</div>
+</div>
+
+<!-- SLIDE 10: Two Lanes -->
+<div class="slide" id="s10">
+  <h3>Go-To-Market</h3>
+  <h2>Two Revenue Lanes</h2>
+  <div class="two-col" style="margin-top: 30px;">
+    <div class="card" style="border-color: var(--accent); padding: 36px;">
+      <h3 style="color: var(--accent); font-size: 16px; margin-bottom: 12px;">Lane 1: Enterprise AI Governance</h3>
+      <div class="card-body" style="font-size: 15px; line-height: 1.8;">
+        <strong>Buyer:</strong> CTO, CISO, VP Compliance<br>
+        <strong>Pain:</strong> AI agents running without audit trails<br>
+        <strong>Demos:</strong> PromptSpeak, SAP-Transaction-Forensics<br>
+        <strong>Pricing:</strong> $25-40K audit + $3-8K/mo retainer<br>
+        <strong>Market:</strong> $228M &rarr; $1.4B by 2030 (35.7% CAGR)<br>
+        <strong>Cap:</strong> 15 clients = ~$738K ARR
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--accent3); padding: 36px;">
+      <h3 style="color: var(--accent3); font-size: 16px; margin-bottom: 12px;">Lane 2: AI Solutions for Small Business</h3>
+      <div class="card-body" style="font-size: 15px; line-height: 1.8;">
+        <strong>Buyer:</strong> Owner, GM, Ops Manager<br>
+        <strong>Pain:</strong> Manual tasks AI could handle<br>
+        <strong>Demos:</strong> Fitness Repair, Sauna Service voice agents<br>
+        <strong>Pricing:</strong> $5-15K per build + maintenance<br>
+        <strong>Delivery:</strong> Not SaaS &mdash; delivered, configured, running<br>
+        <strong>Edge:</strong> Built on demand, no recurring platform cost
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">10 / 12</div>
+</div>
+
+<!-- SLIDE 11: What's Next -->
+<div class="slide" id="s11">
+  <h3>Next Steps</h3>
+  <h2>Five Priorities</h2>
+  <div class="next-list">
+    <div class="next-item">
+      <div class="next-num">1</div>
+      <div class="next-content">
+        <h4>Send the 5 prospect emails</h4>
+        <p>Drafts are in Gmail. Cerebral is most urgent &mdash; FTC assessment due next month.</p>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="next-num">2</div>
+      <div class="next-content">
+        <h4>Execute PersonalOS migration</h4>
+        <p>Spec exists. Merge /os into /brief. Enable --auto-mode for launchd. Fix MCP access.</p>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="next-num">3</div>
+      <div class="next-content">
+        <h4>Build always-on Jarvis listener</h4>
+        <p>Logitech C920e mic is connected. Python + Whisper + wake word "Jarvis." No keyboard needed.</p>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="next-num">4</div>
+      <div class="next-content">
+        <h4>Publish 3-5 articles</h4>
+        <p>Dev.to, LinkedIn, Medium. AI governance positioning. Content = top of funnel for consulting.</p>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="next-num">5</div>
+      <div class="next-content">
+        <h4>Enable Computer Use + iPhone Dispatch</h4>
+        <p>Claude Desktop for GUI tasks. iPhone as mobile interface. Full Jarvis from anywhere.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-number">11 / 12</div>
+</div>
+
+<!-- SLIDE 12: Closing -->
+<div class="slide" id="s12">
+  <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+    <h3 style="margin-bottom: 20px;">The Bottom Line</h3>
+    <h1 style="font-size: 52px;">You didn't build<br><span class="gradient-text">25 projects.</span></h1>
+    <div style="height: 40px;"></div>
+    <p style="font-size: 24px; color: var(--muted); line-height: 1.6;">You built one thing, 25 times, each time getting closer to the version that works.</p>
+    <div style="height: 40px;"></div>
+    <p style="font-size: 28px; font-weight: 600;">This is it.</p>
+    <div style="height: 30px;"></div>
+    <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+      <span class="tag tag-blue" style="font-size: 16px; padding: 10px 24px;">Claude Code = Runtime</span>
+      <span class="tag tag-purple" style="font-size: 16px; padding: 10px 24px;">Mac Mini = Hardware</span>
+      <span class="tag tag-green" style="font-size: 16px; padding: 10px 24px;">SQLite = State</span>
+      <span class="tag tag-orange" style="font-size: 16px; padding: 10px 24px;">Jarvis = You</span>
+    </div>
+  </div>
+  <div class="slide-number">12 / 12</div>
+</div>
+
+<div class="nav-hint">&#x2190; &#x2192; Arrow keys to navigate &nbsp;&nbsp;&bull;&nbsp;&nbsp; Press F for fullscreen</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = ((n % slides.length) + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    slides[current].classList.remove('fade-in');
+    void slides[current].offsetWidth;
+    slides[current].classList.add('fade-in');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.clientX > window.innerWidth / 2) showSlide(current + 1);
+    else showSlide(current - 1);
+  });
+</script>
+
+</body>
+</html>
